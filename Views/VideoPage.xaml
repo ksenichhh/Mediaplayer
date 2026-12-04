@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Mediaplayerr.ViewModels"
+             xmlns:views="clr-namespace:Mediaplayerr.Views"
+             x:Class="Mediaplayerr.Views.VideoPage"
+             BackgroundColor="{DynamicResource AppBackgroundColor}"
+             Shell.NavBarIsVisible="False">
+
+    <!-- Внешний Grid: все элементы накладываются (контент + панель + плеер) -->
+    <Grid>
+
+        <!-- ОСНОВНОЙ КОНТЕНТ -->
+        <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="8">
+
+            <!-- Header -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Padding="14,20,10,10">
+
+                <!-- Кнопка НАЗАД (только в режиме выбора) -->
+                <ImageButton Grid.Column="0"
+                             Source="{DynamicResource BackIconSource}"
+                             BackgroundColor="Transparent"
+                             WidthRequest="50"
+                             HeightRequest="50"
+                             IsVisible="{Binding IsSelectionMode}"
+                             Clicked="OnBackFromSelectionClicked"/>
+
+                <!-- Заголовок: "Видео" или "X выбрано" -->
+                <Label Grid.Column="1"
+                       Text="{Binding HeaderTitle}"
+                       TextColor="{DynamicResource MainTextColor}"
+                       FontSize="25"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center"
+                       Margin="10,0,0,0"/>
+
+                <!-- Кнопка меню (скрывается в режиме выбора) -->
+                <ImageButton Grid.Column="2"
+                             Source="{DynamicResource MenuIconSource}"
+                             BackgroundColor="Transparent"
+                             WidthRequest="24"
+                             HeightRequest="24"
+                             Clicked="OnMenuClicked"
+                             Padding="7"
+                             IsVisible="{Binding IsSelectionMode, Converter={StaticResource InvertedBoolConverter}}"/>
+            </Grid>
+
+            <!-- Search -->
+            <Frame Grid.Row="1" Margin="20,0" CornerRadius="25" Padding="5,0" HasShadow="False" 
+                   BackgroundColor="{DynamicResource SurfaceColor}" BorderColor="Transparent">
+                <SearchBar Placeholder="Поиск видео..." 
+                           Text="{Binding SearchText}" 
+                           BackgroundColor="Transparent" 
+                           PlaceholderColor="{DynamicResource MutedTextColor}" 
+                           TextColor="{DynamicResource MainTextColor}" 
+                           FontSize="14" />
+            </Frame>
+
+            <Label Grid.Row="2" Text="{Binding StatusMessage}" FontSize="12" TextColor="{DynamicResource MutedTextColor}" Margin="24,0"/>
+
+            <CollectionView Grid.Row="3" ItemsSource="{Binding FilteredVideos}" SelectionMode="None" Margin="10,4,10,0">
+                <CollectionView.Footer>
+                    <Grid HeightRequest="120" BackgroundColor="Transparent"/>
+                </CollectionView.Footer>
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame Padding="10" CornerRadius="12" HasShadow="False" 
+                               BackgroundColor="{DynamicResource SurfaceColor}" BorderColor="Transparent">
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.PlayVideoCommand}" 
+                                                      CommandParameter="{Binding .}" />
+                            </Frame.GestureRecognizers>
+
+                            <Grid ColumnDefinitions="Auto,120,*" ColumnSpacing="12">
+                                <CheckBox Grid.Column="0"
+                                          VerticalOptions="Center"
+                                          Color="{DynamicResource PrimaryColor}"
+                                          IsVisible="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.IsSelectionMode}"
+                                          IsChecked="{Binding IsSelected}"/>
+
+                                <Frame Grid.Column="1" CornerRadius="8" Padding="0" HasShadow="False" 
+                                       IsClippedToBounds="True" HeightRequest="75" WidthRequest="120" 
+                                       BackgroundColor="#16213A">
+                                    <Grid>
+                                        <Image Source="{Binding ThumbnailSource}" Aspect="AspectFill" />
+                                        <Frame BackgroundColor="#AA000000" CornerRadius="4" Padding="4,2" HasShadow="False" 
+                                               HorizontalOptions="End" VerticalOptions="End" Margin="4">
+                                            <Label Text="{Binding DurationFormatted}" FontSize="10" TextColor="White" />
+                                        </Frame>
+                                    </Grid>
+                                </Frame>
+                                <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
+                                    <Label Text="{Binding FileName}" FontSize="14" FontAttributes="Bold" 
+                                           TextColor="{DynamicResource MainTextColor}" 
+                                           LineBreakMode="TailTruncation" MaxLines="2" />
+                                    <HorizontalStackLayout Spacing="15">
+                                        <Label Text="{Binding FileSize}" FontSize="12" TextColor="#A9B4C8" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <!-- ПАНЕЛЬ ВЫБОРА — прижата к низу экрана -->
+        <views:SelectionActionBar IsVisible="{Binding IsSelectionMode}"
+                                  VerticalOptions="End"
+                                  HorizontalOptions="Fill"/>
+
+        <!-- ГЛОБАЛЬНЫЙ ПЛЕЕР -->
+        <views:GlobalPlayerView x:Name="GlobalPlayer"
+                                IsVisible="{Binding IsSelectionMode, Converter={StaticResource InvertedBoolConverter}}"
+                                VerticalOptions="End"
+                                HorizontalOptions="Fill"/>
+
+    </Grid>
+</ContentPage>

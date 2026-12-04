@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:views="clr-namespace:Mediaplayerr.Views"
+             x:Class="Mediaplayerr.Views.PlaylistPage"
+             BackgroundColor="{DynamicResource AppBackgroundColor}"
+             Shell.NavBarIsVisible="False">
+
+    <ContentPage.Resources>
+        <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+    </ContentPage.Resources>
+
+    <!-- Корневой Grid: строки для контента и нижней зоны -->
+    <Grid RowDefinitions="*,Auto">
+
+        <!-- ===== ROW 0: ВЕСЬ ОСНОВНОЙ КОНТЕНТ ===== -->
+        <Grid Grid.Row="0" RowDefinitions="Auto,*" RowSpacing="8">
+
+            <!-- ШАПКА СТАНДАРТНАЯ -->
+            <Grid Grid.Row="0"
+                  ColumnDefinitions="*,Auto,Auto"
+                  Padding="24,20,15,10"
+                  ColumnSpacing="12"
+                  IsVisible="{Binding IsSelectionMode, 
+                              Converter={StaticResource InvertedBoolConverter}}">
+
+                <Label Text="Плейлисты"
+                       TextColor="{DynamicResource MainTextColor}"
+                       FontSize="25"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center"/>
+
+                <ImageButton Grid.Column="1"
+                             Source="{DynamicResource MenuIconSource}"
+                             BackgroundColor="Transparent"
+                             WidthRequest="30"
+                             HeightRequest="30"
+                             Clicked="OnMenuClicked"
+                             Padding="7">
+                    <ImageButton.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="{DynamicResource IconTintColor}" />
+                    </ImageButton.Behaviors>
+                </ImageButton>
+
+                <Border Grid.Column="2"
+                        WidthRequest="40"
+                        HeightRequest="40"
+                        BackgroundColor="{DynamicResource SurfaceColor}"
+                        StrokeShape="RoundRectangle 20"
+                        Stroke="Transparent">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CreatePlaylistCommand}"/>
+                    </Border.GestureRecognizers>
+                    <Label Text="+"
+                           TextColor="{DynamicResource PrimaryColor}"
+                           FontSize="24"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"/>
+                </Border>
+            </Grid>
+
+            <!-- ШАПКА РЕЖИМА ВЫБОРА -->
+            <Grid Grid.Row="0"
+                  ColumnDefinitions="Auto,*"
+                  Padding="15,20,10,10"
+                  IsVisible="{Binding IsSelectionMode}">
+                <ImageButton Grid.Column="0"
+                             Source="{DynamicResource BackIconSource}"
+                             Command="{Binding CancelSelectionCommand}"
+                             WidthRequest="50" HeightRequest="50"
+                             BackgroundColor="Transparent">
+                    <ImageButton.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="{DynamicResource IconTintColor}" />
+                    </ImageButton.Behaviors>
+                </ImageButton>
+                <Label Grid.Column="1"
+                       Text="{Binding SelectionHeaderText}"
+                       TextColor="{DynamicResource MainTextColor}"
+                       FontSize="20" FontAttributes="Bold"
+                       VerticalOptions="Center" Margin="10,0,0,0"/>
+            </Grid>
+
+            <!-- СПИСОК ПЛЕЙЛИСТОВ -->
+            <CollectionView Grid.Row="1"
+                            ItemsSource="{Binding Playlists}"
+                            SelectionMode="None"
+                            Margin="0,10,0,0">
+
+                <!-- Отступ снизу чтобы список не прятался за панели -->
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="10" Color="Transparent" BackgroundColor="Transparent"/>
+                </CollectionView.Footer>
+
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="8"/>
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="20,0">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnPlaylistTapped"
+                                                      CommandParameter="{Binding .}"/>
+                            </Grid.GestureRecognizers>
+
+                            <Border BackgroundColor="{DynamicResource SurfaceColor}"
+                                    StrokeShape="RoundRectangle 16"
+                                    Stroke="Transparent"
+                                    Padding="16,14">
+                                <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="14">
+
+                                    <CheckBox Grid.Column="0"
+                                              VerticalOptions="Center"
+                                              Color="{DynamicResource PrimaryColor}"
+                                              IsVisible="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, 
+                                                          Path=BindingContext.IsSelectionMode}"
+                                              IsChecked="{Binding IsSelected}"/>
+
+                                    <Border Grid.Column="1"
+                                            WidthRequest="50" HeightRequest="50"
+                                            BackgroundColor="{DynamicResource AppBackgroundColor}"
+                                            StrokeShape="RoundRectangle 12"
+                                            Stroke="Transparent">
+                                        <Label Text="{Binding Name, 
+                                               Converter={StaticResource PlaylistNameToIconConverter}}"
+                                               FontSize="24"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center"/>
+                                    </Border>
+
+                                    <VerticalStackLayout Grid.Column="2"
+                                                         Spacing="2"
+                                                         VerticalOptions="Center">
+                                        <Label Text="{Binding Name}"
+                                               TextColor="{DynamicResource MainTextColor}"
+                                               FontSize="16" FontAttributes="Bold"/>
+                                        <Label Text="{Binding TotalItems, StringFormat='{0} треков'}"
+                                               TextColor="{DynamicResource SubTextColor}"
+                                               FontSize="13"/>
+                                    </VerticalStackLayout>
+
+                                    <ImageButton Grid.Column="3"
+                                                 Source="{DynamicResource MenuIconSource}"
+                                                 WidthRequest="20"
+                                                 HeightRequest="20"
+                                                 Padding="9"
+                                                 BackgroundColor="Transparent"
+                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, 
+                                                           Path=BindingContext.ShowOptionsCommand}"
+                                                 CommandParameter="{Binding .}">
+                                        <ImageButton.Behaviors>
+                                            <toolkit:IconTintColorBehavior TintColor="{DynamicResource IconTintColor}" />
+                                        </ImageButton.Behaviors>
+                                    </ImageButton>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <!-- ===== ROW 1: НИЖНИЕ ПАНЕЛИ (плеер и панель выбора) ===== -->
+        <!-- Они занимают Row=1 и не перекрывают контент -->
+        <Grid Grid.Row="1">
+
+            <!-- ПАНЕЛЬ ДЕЙСТВИЙ РЕЖИМА ВЫБОРА -->
+            <Border IsVisible="{Binding IsSelectionMode}"
+                    HeightRequest="90"
+                    BackgroundColor="{DynamicResource SurfaceColor}"
+                    ZIndex="1000"
+                    Padding="0,15,0,15">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="20,20,0,0"/>
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="*,*">
+
+                    <VerticalStackLayout Grid.Column="0" Spacing="5">
+                        <VerticalStackLayout.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ShareCommand}"/>
+                        </VerticalStackLayout.GestureRecognizers>
+                        <Image Source="{DynamicResource ShareIconSource}" HeightRequest="30" HorizontalOptions="Center">
+                            <Image.Behaviors>
+                                <toolkit:IconTintColorBehavior TintColor="{DynamicResource PrimaryColor}"/>
+                            </Image.Behaviors>
+                        </Image>
+                        <Label Text="Поделиться"
+                               TextColor="{DynamicResource MainTextColor}"
+                               HorizontalOptions="Center"
+                               FontSize="11"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="5">
+                        <VerticalStackLayout.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding DeleteCommand}"/>
+                        </VerticalStackLayout.GestureRecognizers>
+                        <Image Source="delete.png" HeightRequest="30" HorizontalOptions="Center">
+                            <Image.Behaviors>
+                                <toolkit:IconTintColorBehavior TintColor="Red"/>
+                            </Image.Behaviors>
+                        </Image>
+                        <Label Text="Удалить"
+                               TextColor="Red"
+                               HorizontalOptions="Center"
+                               FontSize="11"/>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+        </Grid>
+        <!-- МИНИ-ПЛЕЕР (виден когда НЕ в режиме выбора) -->
+        <views:GlobalPlayerView x:Name="GlobalPlayer"
+                        VerticalOptions="End"
+                        HorizontalOptions="Fill"/>
+        <!-- Popup поверх всего -->
+        <views:InputDialogPopup x:Name="InputPopup"/>
+    </Grid>
+</ContentPage>

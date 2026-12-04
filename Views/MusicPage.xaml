@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:Mediaplayerr.Views"
+             x:Class="Mediaplayerr.Views.MusicPage"
+             BackgroundColor="{DynamicResource AppBackgroundColor}"
+             Shell.NavBarIsVisible="False">
+
+    <!-- ВАЖНО: внешний Grid без RowDefinitions -->
+    <Grid>
+
+        <!-- ОСНОВНОЙ КОНТЕНТ -->
+        <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="8">
+
+            <!-- HEADER -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Padding="14,20,10,10">
+
+                <!-- КНОПКА НАЗАД (видна в режиме выбора) -->
+                <ImageButton Grid.Column="0"
+                             Source="{DynamicResource BackIconSource}"
+                             BackgroundColor="Transparent"
+                             WidthRequest="50"
+                             HeightRequest="50"
+                             IsVisible="{Binding IsSelectionMode}"
+                             Command="{Binding CancelSelectionCommand}" />
+
+                <!-- ЗАГОЛОВОК -->
+                <Label Grid.Column="1"
+                       Text="{Binding HeaderTitle}"
+                       TextColor="{DynamicResource MainTextColor}"
+                       FontSize="25"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center"
+                       Margin="10,0,0,0"/>
+
+                <!-- МЕНЮ (скрывается в режиме выбора) -->
+                <ImageButton Grid.Column="2"
+                             Source="{DynamicResource MenuIconSource}"
+                             BackgroundColor="Transparent"
+                             WidthRequest="30"
+                             HeightRequest="30"
+                             Padding="7"
+                             Clicked="OnMenuClicked"
+                             IsVisible="{Binding IsSelectionMode, Converter={StaticResource InvertedBoolConverter}}"/>
+            </Grid>
+
+            <!-- SEARCH -->
+            <Frame Grid.Row="1"
+                   Margin="20,0"
+                   CornerRadius="25"
+                   Padding="5,0"
+                   HasShadow="False"
+                   BackgroundColor="{DynamicResource SurfaceColor}"
+                   BorderColor="Transparent">
+                <SearchBar Placeholder="Поиск трека..."
+                           Text="{Binding SearchText}"
+                           BackgroundColor="Transparent"
+                           PlaceholderColor="{DynamicResource MutedTextColor}"
+                           TextColor="{DynamicResource MainTextColor}"
+                           FontSize="14"/>
+            </Frame>
+
+            <!-- STATUS -->
+            <Label Grid.Row="2"
+                   Text="{Binding StatusMessage}"
+                   FontSize="12"
+                   TextColor="{DynamicResource MutedTextColor}"
+                   Margin="24,0"/>
+
+            <!-- ПЕРЕМЕШАТЬ ВСЁ --><!--
+            <Grid Grid.Row="3"
+      Padding="20,1,20,1"
+      ColumnDefinitions="Auto,*">
+
+                <Image Grid.Column="0"
+           Source="{DynamicResource RandomIconSource}"
+           HeightRequest="22"
+           WidthRequest="22"
+           VerticalOptions="Center"/>
+
+                <Label Grid.Column="1"
+           Text="Перемешать всё"
+           TextColor="{DynamicResource MainTextColor}"
+           FontSize="14"
+           VerticalOptions="Center"
+           Margin="10,0,0,0"/>
+
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ShuffleAllCommand}"/>
+                </Grid.GestureRecognizers>
+            </Grid>-->
+
+            <!-- TRACK LIST -->
+            <CollectionView Grid.Row="4"
+                            ItemsSource="{Binding FilteredAudios}"
+                            SelectionMode="None"
+                            Margin="10,4,10,0">
+
+                <CollectionView.Footer>
+                    <Grid HeightRequest="120" BackgroundColor="Transparent"/>
+                </CollectionView.Footer>
+
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="6"/>
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame Padding="10"
+                               CornerRadius="12"
+                               HasShadow="False"
+                               BackgroundColor="{DynamicResource SurfaceColor}">
+
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.PlayAudioCommand}"
+                                    CommandParameter="{Binding .}"/>
+                            </Frame.GestureRecognizers>
+
+                            <Grid ColumnDefinitions="Auto,55,*,Auto" ColumnSpacing="12">
+
+                                <CheckBox Grid.Column="0"
+                                          VerticalOptions="Center"
+                                          Color="{DynamicResource PrimaryColor}"
+                                          IsVisible="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.IsSelectionMode}"
+                                          IsChecked="{Binding IsSelected}"/>
+
+                                <Frame Grid.Column="1"
+                                       CornerRadius="8"
+                                       Padding="0"
+                                       HeightRequest="55"
+                                       WidthRequest="55"
+                                       BackgroundColor="#16213A">
+                                    <Image Source="{Binding CoverSource, TargetNullValue='default_cover.png', FallbackValue='default_cover.png'}"  Aspect="AspectFill"/>
+                                </Frame>
+
+                                <VerticalStackLayout Grid.Column="2"
+                                                     VerticalOptions="Center"
+                                                     Spacing="3">
+                                    <Label Text="{Binding Title}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="{DynamicResource MainTextColor}"/>
+                                    <Label Text="{Binding ArtistAlbum}"
+                                           FontSize="12"
+                                           TextColor="{DynamicResource MutedTextColor}"/>
+                                </VerticalStackLayout>
+
+                                <Label Grid.Column="3"
+                                       Text="{Binding FormattedDuration}"
+                                       FontSize="12"
+                                       VerticalOptions="End"
+                                       TextColor="{DynamicResource MutedTextColor}"/>
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <!-- ✅ ПАНЕЛЬ ВЫБОРА ПРИЖАТА К НИЗУ -->
+        <views:SelectionActionBar
+            IsVisible="{Binding IsSelectionMode}"
+            VerticalOptions="End"
+            HorizontalOptions="Fill"/>
+
+        <!-- ГЛОБАЛЬНЫЙ ПЛЕЕР -->
+        <views:GlobalPlayerView x:Name="GlobalPlayer"
+                                IsVisible="{Binding IsSelectionMode, Converter={StaticResource InvertedBoolConverter}}"
+                                VerticalOptions="End"
+                                HorizontalOptions="Fill"/>
+    </Grid>
+</ContentPage>

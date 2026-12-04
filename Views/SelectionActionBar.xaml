@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="Mediaplayerr.Views.SelectionActionBar">
+
+    <Border HeightRequest="90"
+            BackgroundColor="{DynamicResource SurfaceColor}"
+            Padding="0,15,0,15"
+            ZIndex="1000">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="20,20,0,0"/>
+        </Border.StrokeShape>
+
+        <Grid ColumnDefinitions="*,*,*">
+
+            <!-- Share -->
+            <VerticalStackLayout Grid.Column="0" Spacing="5">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ShareCommand}"/>
+                </VerticalStackLayout.GestureRecognizers>
+                <Image Source="{DynamicResource ShareIconSource}" HeightRequest="30" HorizontalOptions="Center">
+                    <Image.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="{DynamicResource PrimaryColor}"/>
+                    </Image.Behaviors>
+                </Image>
+                <Label Text="Поделиться" TextColor="{DynamicResource MainTextColor}" HorizontalOptions="Center" FontSize="11"/>
+            </VerticalStackLayout>
+
+            <!-- AddToPlaylist (скрывается, если команды нет) -->
+            <VerticalStackLayout Grid.Column="1" Spacing="5"
+                                 IsVisible="{Binding HasAddToPlaylist}">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding AddToPlaylistCommand}"/>
+                </VerticalStackLayout.GestureRecognizers>
+                <Image Source="{DynamicResource AddIconSource}" HeightRequest="30" HorizontalOptions="Center">
+                    <Image.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="{DynamicResource PrimaryColor}"/>
+                    </Image.Behaviors>
+                </Image>
+                <Label Text="Добавить в" TextColor="{DynamicResource MainTextColor}" HorizontalOptions="Center" FontSize="11"/>
+            </VerticalStackLayout>
+
+            <!-- Delete -->
+            <VerticalStackLayout Grid.Column="2" Spacing="5">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding DeleteCommand}"/>
+                </VerticalStackLayout.GestureRecognizers>
+                <Image Source="delete.png" HeightRequest="30" HorizontalOptions="Center">
+                    <Image.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="Red"/>
+                    </Image.Behaviors>
+                </Image>
+                <Label Text="Удалить" TextColor="Red" HorizontalOptions="Center" FontSize="11"/>
+            </VerticalStackLayout>
+
+        </Grid>
+    </Border>
+</ContentView>

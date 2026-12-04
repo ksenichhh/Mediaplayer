@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:Mediaplayerr.Views"
+    x:Class="Mediaplayerr.Views.PlaylistDetailPage"
+    BackgroundColor="{DynamicResource AppBackgroundColor}"
+    Shell.NavBarIsVisible="False">
+
+    <Grid BackgroundColor="{DynamicResource AppBackgroundColor}">
+
+        <!-- Основной контент -->
+        <Grid Grid.Row="0"
+              RowDefinitions="Auto,Auto,*"
+              BackgroundColor="{DynamicResource AppBackgroundColor}">
+
+            <!-- Верхняя панель -->
+            <Grid Grid.Row="0"
+                  ColumnDefinitions="Auto,*"
+                  Padding="5,10"
+                  BackgroundColor="{DynamicResource AppBackgroundColor}">
+
+                <Button Grid.Column="0"
+                        ImageSource="{DynamicResource BackIconSource}"
+                        WidthRequest="50"
+                        HeightRequest="50"
+                        BackgroundColor="Transparent"
+                        Padding="3">
+
+                    <Button.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnBackTapped"/>
+                    </Button.GestureRecognizers>
+
+                </Button>
+
+                <Label Grid.Column="1"
+                       Text="{Binding Playlist.Name}"
+                       TextColor="{DynamicResource MainTextColor}"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center"
+                       Margin="10,0,0,0"/>
+            </Grid>
+
+            <!-- HEADER -->
+            <VerticalStackLayout Grid.Row="1"
+                                 Spacing="10"
+                                 Padding="24,6"
+                                 BackgroundColor="{DynamicResource AppBackgroundColor}">
+
+                <Border WidthRequest="80"
+                        HeightRequest="80"
+                        BackgroundColor="{DynamicResource SurfaceColor}"
+                        StrokeShape="RoundRectangle 16"
+                        Stroke="Transparent">
+
+                    <Label Text="{Binding Playlist.Name, Converter={StaticResource PlaylistNameToIconConverter}}"
+                           FontSize="36"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"/>
+                </Border>
+
+                <Label Text="{Binding Playlist.Name}"
+                       TextColor="{DynamicResource MainTextColor}"
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center"/>
+
+                <Label Text="{Binding Playlist.TotalItems, StringFormat='{0} треков'}"
+                       TextColor="{DynamicResource SubTextColor}"
+                       FontSize="12"
+                       HorizontalOptions="Center"/>
+
+                <Grid ColumnDefinitions="*,*"
+                      ColumnSpacing="10"
+                      Margin="0,6,0,0">
+
+                    <Button Grid.Column="0"
+                            Text="Играть"
+                            BackgroundColor="{DynamicResource PrimaryColor}"
+                            TextColor="{DynamicResource PrimaryButtonTextColor}"
+                            FontAttributes="Bold"
+                            FontSize="13"
+                            CornerRadius="20"
+                            HeightRequest="40"
+                            Command="{Binding PlayPlaylistCommand}"/>
+
+                    <Button Grid.Column="1"
+                            Text="+ Медиа"
+                            BackgroundColor="{DynamicResource SurfaceColor}"
+                            TextColor="{DynamicResource MainTextColor}"
+                            FontSize="13"
+                            CornerRadius="20"
+                            HeightRequest="40"
+                            Command="{Binding AddMediaCommand}"/>
+                </Grid>
+
+                
+            </VerticalStackLayout>
+
+            <!-- TRACKS -->
+            <CollectionView Grid.Row="2"
+                            ItemsSource="{Binding Items}"
+                            Margin="0,6,0,0"
+                            BackgroundColor="{DynamicResource AppBackgroundColor}">
+
+                <!-- ОТСТУП ПОД MINI PLAYER -->
+                <CollectionView.Footer>
+                    <Grid HeightRequest="120"
+                          BackgroundColor="{DynamicResource AppBackgroundColor}"/>
+                </CollectionView.Footer>
+
+                <CollectionView.EmptyView>
+
+                    <VerticalStackLayout VerticalOptions="Center"
+                                         Spacing="10">
+
+                        <Label Text="🎵"
+                               FontSize="40"
+                               HorizontalOptions="Center"
+                               TextColor="{DynamicResource SurfaceColor}"/>
+
+                        <Label Text="Плейлист пуст"
+                               TextColor="{DynamicResource SubTextColor}"
+                               FontSize="14"
+                               HorizontalOptions="Center"/>
+
+                        <Label Text="Нажмите 'Добавить медиа'"
+                               TextColor="{DynamicResource MutedTextColor}"
+                               FontSize="12"
+                               HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+
+                    <DataTemplate>
+
+                        <Grid Padding="20,12"
+                              ColumnDefinitions="Auto,*,Auto"
+                              BackgroundColor="{DynamicResource AppBackgroundColor}">
+
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.PlayItemCommand}"
+                                    CommandParameter="{Binding .}"/>
+                            </Grid.GestureRecognizers>
+
+                            <Label Text="{Binding Index}"
+                                   TextColor="{DynamicResource SubTextColor}"
+                                   FontSize="13"
+                                   WidthRequest="26"
+                                   VerticalOptions="Center"/>
+
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Spacing="1"
+                                                 Margin="8,0,0,0">
+
+                                <Label Text="{Binding Title}"
+                                       TextColor="{DynamicResource MainTextColor}"
+                                       FontSize="14"
+                                       LineBreakMode="TailTruncation"/>
+
+                                <Label Text="{Binding Subtitle}"
+                                       TextColor="{DynamicResource SubTextColor}"
+                                       FontSize="11"/>
+                            </VerticalStackLayout>
+
+                            <Label Grid.Column="2"
+                                   Text="✕"
+                                   TextColor="{DynamicResource MutedTextColor}"
+                                   FontSize="14"
+                                   VerticalOptions="Center"
+                                   Padding="10,5">
+
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.RemoveItemCommand}"
+                                        CommandParameter="{Binding .}"/>
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        
+
+    </Grid>
+</ContentPage>

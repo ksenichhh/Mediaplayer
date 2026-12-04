@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               x:Class="Mediaplayerr.Views.MenuPopup"
+               CanBeDismissedByTappingOutsideOfPopup="True"
+               BackgroundColor="Transparent"
+               Background="Transparent">
+
+    <!-- Полноэкранный прозрачный контейнер -->
+    <Grid x:Name="PopupRoot"
+          BackgroundColor="Transparent">
+
+        <!-- Невидимый слой. Тап по нему закрывает меню -->
+        <Grid BackgroundColor="#01000000">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnOutsideTapped"/>
+            </Grid.GestureRecognizers>
+        </Grid>
+
+        <!-- Само окно меню -->
+        <Border BackgroundColor="{DynamicResource PopupBackgroundColor}"
+                StrokeThickness="0"
+                Stroke="{x:Null}"
+                WidthRequest="180"
+                HorizontalOptions="End"
+                VerticalOptions="Start"
+                Margin="0,55,16,0">
+
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="14"/>
+            </Border.StrokeShape>
+
+            <VerticalStackLayout Spacing="0">
+
+                <!-- ПУНКТ: ОБНОВИТЬ -->
+                <Grid x:Name="RefreshGrid" Padding="18,14">
+                    <Label Text="Обновить"
+                           TextColor="{DynamicResource PopupTextColor}"
+                           FontSize="16"/>
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnRefreshTapped"/>
+                    </Grid.GestureRecognizers>
+                </Grid>
+
+                <BoxView HeightRequest="0.5"
+                         Color="{DynamicResource PopupDividerColor}"
+                         Margin="15,0"/>
+
+                <!-- ПУНКТ: ВЫБРАТЬ -->
+                <Grid x:Name="SelectGrid" Padding="18,14">
+                    <Label Text="Выбрать"
+                           TextColor="{DynamicResource PopupTextColor}"
+                           FontSize="16"/>
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSelectTapped"/>
+                    </Grid.GestureRecognizers>
+                </Grid>
+
+                <BoxView HeightRequest="0.5"
+                         Color="{DynamicResource PopupDividerColor}"
+                         Margin="15,0"/>
+
+                <!-- ПУНКТ: СОРТИРОВАТЬ -->
+                <Grid x:Name="SortGrid" Padding="18,14">
+                    <Label Text="Сортировать по"
+                           TextColor="{DynamicResource PopupTextColor}"
+                           FontSize="16"/>
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSortTapped"/>
+                    </Grid.GestureRecognizers>
+                </Grid>
+
+                <BoxView HeightRequest="0.5"
+                         Color="{DynamicResource PopupDividerColor}"
+                         Margin="15,0"/>
+
+                <!-- ПУНКТ: ТЕМА -->
+                <Grid x:Name="ThemeGrid" Padding="18,14">
+                    <Label Text="Тема"
+                           TextColor="{DynamicResource PopupTextColor}"
+                           FontSize="16"/>
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnThemeTapped"/>
+                    </Grid.GestureRecognizers>
+                </Grid>
+
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</toolkit:Popup>
