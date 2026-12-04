@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Mediaplayerr"
+             xmlns:converters="clr-namespace:Mediaplayerr.Converters"
+             x:Class="Mediaplayerr.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- 1. Системные стили и цвета MAUI -->
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- 2. Ваши кастомные конвертеры -->
+            <converters:PlaylistNameToIconConverter x:Key="PlaylistNameToIconConverter" />
+
+            <!-- 3. Ключи для динамической смены тем (PrimaryColor и др.) -->
+            <Color x:Key="PrimaryColor">#4DA3FF</Color>
+            <Color x:Key="AppBackgroundColor">#0B1220</Color>
+            <Color x:Key="SurfaceColor">#111A2E</Color>
+            <Color x:Key="MainTextColor">#FFFFFF</Color>
+            <Color x:Key="SubTextColor">#A9B4C8</Color>
+            <Color x:Key="MutedTextColor">#5E6B84</Color>
+            <Color x:Key="PrimaryButtonTextColor">#0B1220</Color>
+            <Color x:Key="ShellBarColor">#0B1220</Color>
+            <Color x:Key="ShellUnselectedColor">#A9B4C8</Color>
+            <Color x:Key="PopupBackgroundColor">#1C1C1E</Color>
+            <Color x:Key="PopupTextColor">#FFFFFF</Color>
+            <Color x:Key="PopupDividerColor">#3A3A3C</Color>
+            <Color x:Key="PopupPressedColor">#3A3A3C</Color>
+            <FileImageSource x:Key="MenuIconSource" File="menu.png" />
+            <FileImageSource x:Key="BackIconSource" File="arrow_l_90.png" />
+            <FileImageSource x:Key="DotsIconSource" File="menu.png" />
+            <FileImageSource x:Key="ShareIconSource" File="share.png" />
+            <FileImageSource x:Key="AddIconSource" File="add.png" />
+            
+        </ResourceDictionary>
+    </Application.Resources>
+    
+    
+</Application>
